@@ -163,7 +163,7 @@ test("Students can create accounts, submit entries for review and sign in after 
     }, cookie);
     assert.equal(teamEntry.status, 200);
 
-    const orgLogin = await post("login", { login: "org@fieldline.test", password: "Fieldline2026!" });
+    const orgLogin = await post("login", { login: "organiser", password: "Fieldline2026!" });
     assert.equal(orgLogin.status, 200);
     const orgCookie = orgLogin.headers.get("set-cookie").split(";")[0];
     assert.equal((await post("review", { entry: id, version: 1, status: "Returned", reason: "Check student ID" }, orgCookie)).status, 200);
