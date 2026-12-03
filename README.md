@@ -19,7 +19,7 @@ Select **Student registration**, enter your name, college, email, and a password
 
 | Role | Login | Main demonstration |
 | --- | --- | --- |
-| Organizer | org@fieldline.test | Publish, review, schedule and correct results |
+| Organizer | organiser | Publish, review, schedule and correct results |
 | College representative | rep@fieldline.test | Submit entries for Techno Main Salt Lake and receive schedule messages |
 | Match official | official@fieldline.test | Score assigned matches and confirm results |
 | Second official | official2@fieldline.test | Score other assignments and demonstrate permission boundaries |
