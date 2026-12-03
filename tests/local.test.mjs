@@ -96,3 +96,73 @@ test("Sign-in is throttled after repeated failures and every page carries securi
     await rm(dir, { recursive: true, force: true });
   }
 });
+
+test("Student registration creates a persistent student account with restricted permissions", async () => {
+  const dir = await mkdtemp(join(tmpdir(), "fieldline-student-"));
+  let server = await boot(dir);
+  const password = "Student-demo-test-1";
+  const account = {
+    name: "  Demo Student  ",
+    college: "Techno Main Salt Lake",
+    email: " Student@example.org ",
+    password,
+    role: "organizer",
+  };
+  const post = (action, body, cookie) =>
+    fetch(server.origin + "/api/" + action, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        ...(cookie ? { cookie } : {}),
+      },
+      body: JSON.stringify(body),
+    });
+
+  try {
+    assert.equal((await post("register", { ...account, password: "short" })).status, 422);
+    assert.equal((await post("register", { ...account, name: " " })).status, 422);
+    assert.equal((await post("register", { ...account, email: "invalid" })).status, 422);
+    assert.equal((await post("register", { ...account, email: "org@fieldline.test" })).status, 422);
+
+    const attempts = await Promise.all([
+      post("register", account),
+      post("register", { ...account, email: "student@EXAMPLE.org" }),
+    ]);
+    assert.deepEqual(attempts.map((res) => res.status).sort(), [201, 409]);
+    const registered = attempts.find((res) => res.status === 201);
+    const session = registered.headers.get("set-cookie");
+    assert.match(session, /HttpOnly/);
+    const cookie = session.split(";")[0];
+    const hub = await (
+      await fetch(server.origin + "/api/hub", { headers: { cookie } })
+    ).json();
+    assert.equal(hub.user.role, "student");
+    assert.equal(hub.user.name, "Demo Student");
+    assert.equal(hub.user.college, account.college);
+    assert.equal(hub.user.email, "student@example.org");
+    assert.equal(hub.user.verified, false);
+    assert.equal(hub.user.optIn, false);
+    assert.equal("hash" in hub.user, false);
+    assert.equal((await post("publish", {}, cookie)).status, 403);
+    assert.equal((await post("submitEntry", {}, cookie)).status, 403);
+    assert.equal((await post("score", { match: hub.matches[0].id, version: hub.matches[0].version }, cookie)).status, 403);
+
+    const { workspace } = await import("../public/pages.mjs");
+    assert.match(workspace(hub), /Student dashboard/);
+    assert.match(workspace(hub), /Find a tournament/);
+    assert.doesNotMatch(workspace(hub), /Assigned matches|Publish tournament/);
+
+    await server.close();
+    server = await boot(dir);
+    const login = await post("login", { login: account.email, password });
+    assert.equal(login.status, 200);
+    const newCookie = login.headers.get("set-cookie").split(";")[0];
+    const saved = await (
+      await fetch(server.origin + "/api/hub", { headers: { cookie: newCookie } })
+    ).json();
+    assert.equal(saved.user.id, hub.user.id);
+  } finally {
+    await server.close();
+    await rm(dir, { recursive: true, force: true });
+  }
+});

@@ -102,7 +102,30 @@ export function formSpec(action, key, d, filters) {
         "",
         "password",
         'autocomplete="current-password"',
-      );
+      ) +
+      '<button type="button" class="textlink" data-open-form="register">Create a student account</button>';
+  } else if (action === "register") {
+    title = "Student registration";
+    submit = "Create account";
+    body =
+      field("Full name", "name", "", "text", 'autocomplete="name" maxlength="100"') +
+      field("College", "college", "", "text", 'autocomplete="organization" maxlength="140"') +
+      field("Email address", "email", "", "email", 'autocomplete="email" maxlength="200"') +
+      field(
+        "Password (at least 8 characters)",
+        "password",
+        "",
+        "password",
+        'autocomplete="new-password" minlength="8" maxlength="128"',
+      ) +
+      field(
+        "Confirm password",
+        "confirmPassword",
+        "",
+        "password",
+        'autocomplete="new-password" minlength="8" maxlength="128"',
+      ) +
+      '<button type="button" class="textlink" data-open-form="login">Already have an account? Sign in</button>';
   } else if (action === "filters") {
     title = "Filter tournaments";
     submit = "Apply filters";
@@ -352,6 +375,10 @@ export function payload(form, spec) {
       .split(/\r?\n/)
       .map((v) => v.trim())
       .filter(Boolean);
+  }
+  if (spec.cmd === "register") {
+    if (p.password !== p.confirmPassword) throw Error("The passwords must match.");
+    delete p.confirmPassword;
   }
   if (spec.cmd === "preference") {
     p.optIn = data.has("optIn");

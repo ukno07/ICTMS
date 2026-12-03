@@ -78,7 +78,8 @@ function render() {
     '</nav><div class="account">' +
     (data.user
       ? btn(icon("person", 16) + "Sign out", "logout", "", "btn dark")
-      : btn(icon("person", 16) + "Sign in", "login", "", "btn dark")) +
+      : btn("Student registration", "register", "", "btn") +
+        btn(icon("person", 16) + "Sign in", "login", "", "btn dark")) +
     "</div></div></header>";
   let body = "";
   if (page === "tournaments")
@@ -186,6 +187,12 @@ function openForm(action, key) {
   });
   dlg.querySelectorAll("[data-close]").forEach((b) => (b.onclick = closeForm));
   const form = dlg.querySelector("form");
+  for (const button of dlg.querySelectorAll("[data-open-form]")) {
+    button.onclick = () => {
+      closeForm();
+      openForm(button.dataset.openForm);
+    };
+  }
   dlg.querySelectorAll("[data-demo]").forEach(
     (b) =>
       (b.onclick = () => {
@@ -227,7 +234,7 @@ function openForm(action, key) {
       const result = await call(spec.cmd, p);
       closeForm();
       notice = result.message;
-      if (spec.cmd === "login") location.hash = "workspace";
+      if (spec.cmd === "login" || spec.cmd === "register") location.hash = "workspace";
       if (spec.cmd === "publish") location.hash = "event/" + result.id;
       if (spec.cmd === "submitEntry") location.hash = "workspace";
       if (spec.cmd === "generate")

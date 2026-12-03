@@ -2,6 +2,8 @@ import {
   Problem,
   requireThat as check,
   normal,
+  email,
+  str,
   registration,
   passwordHash,
   sha,
@@ -44,6 +46,41 @@ const reply = (data, status = 200, headers = {}) =>
       ...headers,
     },
   });
+const SESSION_AGE = 8 * 3600000;
+function startSession(state, userId, previousToken, token) {
+  const now = Date.now();
+  state.sessions = state.sessions.filter(
+    (session) => session.expires > now && session.token !== previousToken,
+  );
+  state.sessions.push({ token, user: userId, expires: now + SESSION_AGE });
+}
+
+async function studentAccount(input) {
+  const login = email(input.email);
+  check(!login.endsWith("@fieldline.test"), "Use your own email address.");
+  const name = str(input.name, "full name", 100);
+  const college = str(input.college, "college name", 140);
+  check(
+    typeof input.password === "string" &&
+      input.password.trim().length >= 8 &&
+      input.password.length <= 128,
+    "Use a password between 8 and 128 characters.",
+  );
+  const salt = crypto.randomUUID();
+  return {
+    id: crypto.randomUUID(),
+    role: "student",
+    name,
+    college,
+    login,
+    email: login,
+    salt,
+    hash: await passwordHash(input.password, salt),
+    verified: false,
+    optIn: false,
+  };
+}
+
 function userView(u) {
   return u
     ? {
@@ -181,6 +218,24 @@ export async function handle(
     const cookie =
       "; Path=/; HttpOnly; SameSite=Lax" +
       (url.protocol === "https:" ? "; Secure" : "");
+    if (path === "/api/register") {
+      const account = await studentAccount(p);
+      const fresh = crypto.randomUUID();
+      const digest = await sha(fresh);
+      await store.update((s) => {
+        check(!who(s), "Sign out to create a student account.", 409);
+        check(
+          !s.users.some((user) => user.login === account.login),
+          "An account already uses this email address. Sign in instead.",
+          409,
+        );
+        s.users.push(account);
+        startSession(s, account.id, hash, digest);
+      });
+      return reply({ message: "Student account created." }, 201, {
+        "Set-Cookie": "fl_session=" + fresh + cookie + "; Max-Age=28800",
+      });
+    }
     if (path === "/api/login") {
       const key = normal(p.login);
       const throttle = failures.get(key);
@@ -208,16 +263,7 @@ export async function handle(
       failures.delete(key);
       const fresh = crypto.randomUUID(),
         digest = await sha(fresh);
-      await store.update((s) => {
-        s.sessions = s.sessions.filter(
-          (x) => x.expires > Date.now() && x.token !== hash,
-        );
-        s.sessions.push({
-          token: digest,
-          user: u.id,
-          expires: Date.now() + 8 * 3600000,
-        });
-      });
+      await store.update((s) => startSession(s, u.id, hash, digest));
       return reply({ message: "Signed in." }, 200, {
         "Set-Cookie": "fl_session=" + fresh + cookie + "; Max-Age=28800",
       });

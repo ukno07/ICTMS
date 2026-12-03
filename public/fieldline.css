@@ -132,6 +132,9 @@ nav a:hover,
   color: #26764c;
 }
 .account {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   margin-left: auto;
 }
 .btn,
@@ -974,8 +977,9 @@ main {
   nav .ico {
     width: 14px;
   }
-  .btn.dark {
+  .account .btn {
     min-height: 32px;
+    padding: 7px 9px;
     font-size: 13px;
   }
   .intro {

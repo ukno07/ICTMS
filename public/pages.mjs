@@ -370,12 +370,15 @@ export function workspace(d) {
   if (!u)
     return "<h1>Workspace</h1>" + btn("Sign in", "login", "", "btn primary");
   const org = u.role === "organizer",
-    rep = u.role === "representative";
+    rep = u.role === "representative",
+    student = u.role === "student";
   const title = org
     ? "Organizer desk"
     : rep
       ? "Representative desk"
-      : "Officials desk";
+      : student
+        ? "Student dashboard"
+        : "Officials desk";
   let content = "";
   if (org || rep) {
     const rows = d.entries.filter((x) =>
@@ -437,7 +440,7 @@ export function workspace(d) {
         )
         .join("") +
       "</section>";
-  if (!org && !rep)
+  if (u.role === "official")
     content +=
       '<section class="panel"><h2>Assigned matches</h2>' +
       fixtureRows(
@@ -450,11 +453,12 @@ export function workspace(d) {
     '<div class="pagehead"><div><div class="eyebrow">Role workspace</div><h1>' +
     title +
     "</h1><p>" +
+    (student ? h(u.name) + " · " : "") +
     h(u.college) +
     "</p></div>" +
     (org
       ? btn(icon("plus") + "Publish tournament", "publish", "", "btn primary")
-      : rep
+      : rep || student
         ? '<a class="btn primary" href="#tournaments">Find a tournament</a>'
         : "") +
     "</div>" +

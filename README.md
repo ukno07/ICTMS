@@ -1,6 +1,6 @@
 # Fieldline · Inter-College Tournament Management System (ICTMS)
 
-Fieldline runs an inter-college tournament from entry submission to the official result. Students can browse without a tournament account. Representatives submit rosters, organizers review entries and publish schedules, and officials score their assigned matches.
+Fieldline runs an inter-college tournament from entry submission to the official result. Students can browse as visitors or create an account for their own dashboard. Representatives submit rosters, organizers review entries and publish schedules, and officials score their assigned matches.
 
 ## Run on your laptop
 
@@ -10,6 +10,10 @@ Fieldline runs an inter-college tournament from entry submission to the official
 4. Select **Sign in**, choose a demo role, then select **Sign in** again. Each role has its own dashboard. Students can use the public directory and match centre without signing in.
 
 The standalone app needs no npm installation, external database or internet connection. The first run creates `data/fieldline.sqlite`. It contains the demo season, accounts and subsequent edits; restarting the server preserves them. Dates are set relative to the day the database is first created. Back up the data directory while the server is stopped. For a fresh rehearsal, use a different `FIELDLINE_DATA` directory. Keep the original directory if you want its records.
+
+### Student registration
+
+Select **Student registration**, enter your name, college, email, and a password of at least eight characters, then select **Create account**. The app signs you in and opens your student dashboard. On later visits, use **Sign in** with the same email and password. College representatives continue to submit tournament rosters.
 
 ### Demo accounts
 
