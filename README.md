@@ -13,7 +13,7 @@ The standalone app needs no npm installation, external database or internet conn
 
 ### Student registration
 
-Select **Student registration**, enter your name, college, email, and a password of at least eight characters, then select **Create account**. The app signs you in and opens your student dashboard. On later visits, use **Sign in** with the same email and password. College representatives continue to submit tournament rosters.
+Select **Student registration**, enter your name, college, email, and a password of at least eight characters, then select **Create account**. The app signs you in and opens your student dashboard. On later visits, use **Sign in** with the same email and password. From **Tournaments**, open an event that is accepting entries and select **Enter tournament**. For an individual event, provide your student ID. For a team event, provide your student ID, team name, and teammates’ names and student IDs. Track the organizer’s decision in **Workspace → My entries**. College representatives can also submit tournament rosters.
 
 ### Demo accounts
 
@@ -50,7 +50,7 @@ The numbers below use the pasted requirements. They correspond in order to SRS 3
 | --- | --- |
 | 1.1.1 Accounts and roles | Server-authorized actions, salted password hashes, expiring HTTP-only sessions, assigned college and role dashboards. Invalid credentials and forbidden actions return errors. |
 | 1.1.2 Publication and discovery | Publish with rules, dates and entry deadline. Search or combine sport, college and active-date filters. View public details and registration status. |
-| 1.1.3 Entry and roster | Individual or team entry, size validation, event-wide duplicate student ID detection, deadline checks, pending receipt and resubmission. |
+| 1.1.3 Entry and roster | Individual or team entries from students or college representatives, size validation, event-wide duplicate student ID detection, deadline checks, pending receipt and resubmission. |
 | 1.1.4 Eligibility review | Review rules alongside student names and IDs. Approve, reject or return. Reasons are mandatory for return/rejection. Version checks reject stale reviews. |
 | 1.1.5 Fixtures and venues | Seeded single-elimination including byes or single round robin. Choose venues, officials, duration and a sequence of slots; list exact available starts for breaks. Checks overlapping intervals across tournaments for shared venues, officials and student IDs. |
 | 1.1.6 Live scores and confirmations | Assigned officials update scores. The public view refreshes every eight seconds while visible. Whole nonnegative scores only. Knockout finals require a winner. |

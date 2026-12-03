@@ -319,6 +319,21 @@ export function eventPage(d, e, tab) {
         )
         .join("") || quiet("No approved entrants yet.")) +
       "</div></div>";
+  const studentEntry = u?.role === "student" &&
+    d.entries.findLast((x) => x.event === e.id && x.owner === u.id && x.status !== "Rejected");
+  let entryAction = "";
+  if (studentEntry) {
+    entryAction = e.registration === "Open" && ["Pending", "Returned"].includes(studentEntry.status)
+      ? btn("Edit my entry", "editEntry", studentEntry.id, "btn primary")
+      : '<a class="btn" href="#workspace">View my entry</a>';
+  } else if (e.registration === "Open" && (!u || ["student", "representative"].includes(u.role))) {
+    entryAction = btn(
+      u?.role === "student" ? "Enter tournament" : u ? "Submit entry" : "Sign in to enter",
+      u ? "submitEntry" : "login",
+      e.id,
+      "btn primary",
+    );
+  }
   return (
     '<a class="back" href="#tournaments">' +
     icon("back", 14) +
@@ -333,14 +348,7 @@ export function eventPage(d, e, tab) {
     " &nbsp; " +
     badge(e.registration) +
     "</p></div>" +
-    (e.registration === "Open" && (!u || u.role === "representative")
-      ? btn(
-          u ? "Submit entry" : "Sign in to enter",
-          u ? "submitEntry" : "login",
-          e.id,
-          "btn primary",
-        )
-      : "") +
+    entryAction +
     '</div><div class="tabs">' +
     [
       ["details", "Overview"],
@@ -380,7 +388,7 @@ export function workspace(d) {
         ? "Student dashboard"
         : "Officials desk";
   let content = "";
-  if (org || rep) {
+  if (org || rep || student) {
     const rows = d.entries.filter((x) =>
       org ? x.status === "Pending" : x.owner === u.id,
     );
@@ -403,7 +411,8 @@ export function workspace(d) {
                 badge(x.status) +
                 (org
                   ? btn("Review", "review", x.id, "btn small")
-                  : ["Returned", "Pending"].includes(x.status)
+                  : ["Returned", "Pending"].includes(x.status) &&
+                      d.events.find((e) => e.id === x.event)?.registration === "Open"
                     ? btn("Edit entry", "editEntry", x.id, "btn small")
                     : "") +
                 "</div>",
