@@ -196,7 +196,7 @@ function openForm(action, key) {
   dlg.querySelectorAll("[data-demo]").forEach(
     (b) =>
       (b.onclick = () => {
-        form.elements.login.value = b.dataset.demo + "@fieldline.test";
+        form.elements.login.value = b.dataset.demo === "org" ? "organiser" : b.dataset.demo + "@fieldline.test";
         form.elements.password.value = "Fieldline2026!";
       }),
   );
