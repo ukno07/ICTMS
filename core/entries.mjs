@@ -56,7 +56,8 @@ export function publish(s, u, p) {
   return { id: e.id, message: "Tournament published." };
 }
 export function submitEntry(s, u, p) {
-  role(u, "representative");
+  const student = u?.role === "student";
+  if (!student) role(u, "representative");
   const e = find(s.events, p.event, "Tournament");
   check(
     registration(s, e) === "Open",
@@ -74,18 +75,37 @@ export function submitEntry(s, u, p) {
       "This entry can no longer be edited.",
     );
     version(prior, p.version);
+  } else if (student) {
+    check(
+      !s.entries.some(
+        (entry) =>
+          entry.owner === u.id && entry.event === e.id && entry.status !== "Rejected",
+      ),
+      "You already have an entry for this tournament. Check My entries.",
+      409,
+    );
+  }
+
+  let participants = p.roster;
+  if (student) {
+    const self = { name: u.name, studentId: p.studentId };
+    if (e.kind === "Individual") participants = [self];
+    else {
+      check(Array.isArray(p.roster), "Enter your teammates' student IDs and names.");
+      participants = [self, ...p.roster];
+    }
   }
   check(
-    Array.isArray(p.roster) &&
-      p.roster.length >= e.min &&
-      p.roster.length <= e.max,
+    Array.isArray(participants) &&
+      participants.length >= e.min &&
+      participants.length <= e.max,
     "Invalid team size. This event requires " +
       e.min +
       "–" +
       e.max +
       " participant(s).",
   );
-  const roster = p.roster.map((r) => ({
+  const roster = participants.map((r) => ({
     name: str(r?.name, "participant name", 100),
     studentId: str(r?.studentId, "student ID", 60).toUpperCase(),
   }));

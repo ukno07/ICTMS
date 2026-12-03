@@ -11,14 +11,14 @@ const field = (label, key, value = "", type = "text", extra = "") =>
   '" ' +
   extra +
   " required></label>";
-const area = (label, key, value = "", extra = "") =>
+const area = (label, key, value = "", extra = "", required = true) =>
   "<label>" +
   label +
   '<textarea name="' +
   key +
   '" rows="3" ' +
   extra +
-  " required>" +
+  (required ? " required>" : ">") +
   h(value) +
   "</textarea></label>";
 const select = (label, key, choices, value = "") =>
@@ -184,27 +184,33 @@ export function formSpec(action, key, d, filters) {
       event: ev.id,
       ...(entry ? { entry: entry.id, version: entry.version } : {}),
     };
+    const student = u.role === "student";
+    const team = ev.kind === "Team";
+    const members = entry?.roster.slice(student ? 1 : 0) || [];
     body =
       notes(h(ev.name) + " · " + h(u.college)) +
-      (ev.kind === "Team"
-        ? field("Team name", "name", entry?.name || "")
-        : "") +
-      area(
-        "Roster · one participant per line",
-        "roster",
-        entry?.roster.map((r) => r.studentId + ", " + r.name).join("\n") || "",
-        'placeholder="ST001, Ananya Das"',
-      ) +
-      notes(
-        "Use student ID, then a comma, then full name. Required roster size: " +
-          ev.min +
-          "–" +
-          ev.max +
-          ".",
-      ) +
-      '<div class="notice">' +
-      h(ev.rules) +
-      "</div>";
+      (team ? field("Team name", "name", entry?.name || "", "text", 'maxlength="100"') : "") +
+      (student
+        ? notes("Entrant: " + h(u.name)) +
+          field("Your student ID", "studentId", entry?.roster[0]?.studentId || "", "text", 'maxlength="60"')
+        : "");
+    if (team || !student) {
+      const size = ev.min === ev.max ? String(ev.min) : ev.min + "–" + ev.max;
+      body +=
+        area(
+          student ? "Teammates · one per line" : "Roster · one participant per line",
+          "roster",
+          members.map((r) => r.studentId + ", " + r.name).join("\n"),
+          'placeholder="ST001, Ananya Das"',
+          !student || ev.min > 1,
+        ) +
+        notes(
+          "Use student ID, then a comma, then full name. Required roster size: " +
+            size +
+            (student ? " including you." : "."),
+        );
+    }
+    body += '<div class="notice">' + h(ev.rules) + "</div>";
   } else if (action === "review") {
     title = "Review eligibility";
     submit = "Save decision";

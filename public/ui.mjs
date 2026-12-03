@@ -234,7 +234,8 @@ function openForm(action, key) {
       const result = await call(spec.cmd, p);
       closeForm();
       notice = result.message;
-      if (spec.cmd === "login" || spec.cmd === "register") location.hash = "workspace";
+      if ((spec.cmd === "login" && !key) || spec.cmd === "register")
+        location.hash = "workspace";
       if (spec.cmd === "publish") location.hash = "event/" + result.id;
       if (spec.cmd === "submitEntry") location.hash = "workspace";
       if (spec.cmd === "generate")

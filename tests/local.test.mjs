@@ -97,7 +97,7 @@ test("Sign-in is throttled after repeated failures and every page carries securi
   }
 });
 
-test("Student registration creates a persistent student account with restricted permissions", async () => {
+test("Students can create accounts, submit entries for review and sign in after restart", async () => {
   const dir = await mkdtemp(join(tmpdir(), "fieldline-student-"));
   let server = await boot(dir);
   const password = "Student-demo-test-1";
@@ -144,12 +144,53 @@ test("Student registration creates a persistent student account with restricted 
     assert.equal(hub.user.optIn, false);
     assert.equal("hash" in hub.user, false);
     assert.equal((await post("publish", {}, cookie)).status, 403);
-    assert.equal((await post("submitEntry", {}, cookie)).status, 403);
+    const individual = hub.events.find((event) => event.kind === "Individual");
+    const team = hub.events.find((event) => event.kind === "Team" && event.registration === "Open");
+    const closed = hub.events.find((event) => event.registration === "Closed");
+    const individualEntry = { event: individual.id, studentId: "STU-1001" };
+    assert.equal((await post("submitEntry", { ...individualEntry, event: closed.id }, cookie)).status, 422);
+    const submitted = await post("submitEntry", individualEntry, cookie);
+    assert.equal(submitted.status, 200);
+    const { id } = await submitted.json();
+    assert.equal((await post("submitEntry", { ...individualEntry, studentId: "STU-1002" }, cookie)).status, 409);
+
+    const teammates = Array.from({ length: team.min - 1 }, (_, i) => ({
+      name: "Teammate " + (i + 1),
+      studentId: "TEAM-" + (i + 1),
+    }));
+    const teamEntry = await post("submitEntry", {
+      event: team.id, name: "Student Athletics", studentId: "STU-1001", roster: teammates,
+    }, cookie);
+    assert.equal(teamEntry.status, 200);
+
+    const orgLogin = await post("login", { login: "org@fieldline.test", password: "Fieldline2026!" });
+    assert.equal(orgLogin.status, 200);
+    const orgCookie = orgLogin.headers.get("set-cookie").split(";")[0];
+    assert.equal((await post("review", { entry: id, version: 1, status: "Returned", reason: "Check student ID" }, orgCookie)).status, 200);
+    assert.equal((await post("submitEntry", { ...individualEntry, entry: id, version: 2, studentId: "STU-1003" }, cookie)).status, 200);
+    assert.equal((await post("review", { entry: id, version: 3, status: "Approved" }, orgCookie)).status, 200);
+
+    const afterEntry = await (
+      await fetch(server.origin + "/api/hub", { headers: { cookie } })
+    ).json();
+    const savedEntry = afterEntry.entries.find((entry) => entry.id === id);
+    assert.equal(savedEntry.status, "Approved");
+    assert.equal(savedEntry.name, "Demo Student");
+    assert.deepEqual(savedEntry.roster, [{ name: "Demo Student", studentId: "STU-1003" }]);
+    assert.equal(afterEntry.entries.find((entry) => entry.name === "Student Athletics").roster.length, team.min);
+    const publicHub = await (await fetch(server.origin + "/api/hub")).json();
+    assert.equal("roster" in publicHub.entries.find((entry) => entry.id === id), false);
+    assert.equal(publicHub.entries.some((entry) => entry.name === "Student Athletics"), false);
     assert.equal((await post("score", { match: hub.matches[0].id, version: hub.matches[0].version }, cookie)).status, 403);
 
-    const { workspace } = await import("../public/pages.mjs");
-    assert.match(workspace(hub), /Student dashboard/);
-    assert.match(workspace(hub), /Find a tournament/);
+    const { eventPage, workspace } = await import("../public/pages.mjs");
+    assert.match(eventPage(hub, individual, "details"), /Enter tournament/);
+    assert.match(eventPage(afterEntry, individual, "details"), /View my entry/);
+    assert.doesNotMatch(eventPage(hub, closed, "details"), /Enter tournament/);
+    assert.match(workspace(afterEntry), /Student dashboard/);
+    assert.match(workspace(afterEntry), /Find a tournament/);
+    assert.match(workspace(afterEntry), /Student Athletics/);
+    assert.match(workspace(afterEntry), /Approved/);
     assert.doesNotMatch(workspace(hub), /Assigned matches|Publish tournament/);
 
     await server.close();
@@ -161,6 +202,7 @@ test("Student registration creates a persistent student account with restricted 
       await fetch(server.origin + "/api/hub", { headers: { cookie: newCookie } })
     ).json();
     assert.equal(saved.user.id, hub.user.id);
+    assert.equal(saved.entries.find((entry) => entry.id === id).status, "Approved");
   } finally {
     await server.close();
     await rm(dir, { recursive: true, force: true });
