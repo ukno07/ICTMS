@@ -237,7 +237,8 @@ export async function handle(
       });
     }
     if (path === "/api/login") {
-      const key = normal(p.login);
+      const identifier = normal(p.login);
+      const key = identifier === "organiser" ? "org@fieldline.test" : identifier;
       const throttle = failures.get(key);
       check(
         !throttle ||
@@ -258,7 +259,7 @@ export async function handle(
           (u?.hash ?? "");
       if (!u || !password || !matches) {
         recordFailure(key);
-        throw new Problem("Invalid email or password.", 401);
+        throw new Problem("Invalid username, email or password.", 401);
       }
       failures.delete(key);
       const fresh = crypto.randomUUID(),
