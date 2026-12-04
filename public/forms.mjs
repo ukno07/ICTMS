@@ -95,7 +95,13 @@ export function formSpec(action, key, d, filters) {
             .join("") +
           "</div></div>"
         : "") +
-      field("Email address", "login", "", "email", 'autocomplete="username"') +
+      field(
+        "Email address",
+        "login",
+        "org@fieldline.test",
+        "email",
+        'autocomplete="username"',
+      ) +
       field(
         "Password",
         "password",
