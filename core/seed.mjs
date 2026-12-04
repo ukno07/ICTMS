@@ -31,7 +31,7 @@ export async function initialState(
     users.map(async (u) => {
       u.salt = crypto.randomUUID();
       const initialPassword =
-        u.role === "student" ? "FieldlineStudentDemo2026!" : password;
+        u.role === "student" ? "1234" : password;
       u.hash = await passwordHash(initialPassword, u.salt);
     }),
   );
