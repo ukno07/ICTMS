@@ -14,6 +14,9 @@ export async function initialState(
     ],
     ["official", "official", "Match official", "Officials panel"],
     ["official2", "official", "Second official", "Officials panel"],
+    ["student1", "student", "Demo Student 1", "Techno Main Salt Lake"],
+    ["student2", "student", "Demo Student 2", "Jadavpur University"],
+    ["student3", "student", "Demo Student 3", "Heritage Institute of Technology"],
   ].map(([id, role, name, college]) => ({
     id,
     role,
@@ -21,13 +24,15 @@ export async function initialState(
     college,
     login: id + "@fieldline.test",
     email: id + "@fieldline.test",
-    verified: true,
+    verified: role !== "student",
     optIn: id === "rep",
   }));
   await Promise.all(
     users.map(async (u) => {
       u.salt = crypto.randomUUID();
-      u.hash = await passwordHash(password, u.salt);
+      const initialPassword =
+        u.role === "student" ? "FieldlineStudentDemo2026!" : password;
+      u.hash = await passwordHash(initialPassword, u.salt);
     }),
   );
   const base = {
