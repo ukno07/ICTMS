@@ -13,10 +13,10 @@ Select **Sign in**. The form starts with the organizer email. Replace it with th
 | Demo Student 1 | `student1@fieldline.test` | `1234` | Enter a tournament and track the entry |
 | Demo Student 2 | `student2@fieldline.test` | `1234` | Submit a second entry for fixture generation |
 | Demo Student 3 | `student3@fieldline.test` | `1234` | Demonstrate another student account |
-| Organizer | `org@fieldline.test` | Get it from the project owner | Publish events, review entries, schedule fixtures, and correct results |
-| College representative | `rep@fieldline.test` | Get it from the project owner | Submit college entries and rosters |
-| Match official | `official@fieldline.test` | Get it from the project owner | Score assigned matches and confirm results |
-| Second official | `official2@fieldline.test` | Get it from the project owner | Score fixtures assigned to the second official |
+| Organizer | `org@fieldline.test` | `1234` | Publish events, review entries, schedule fixtures, and correct results |
+| College representative | `rep@fieldline.test` | `1234` | Submit college entries and rosters |
+| Match official | `official@fieldline.test` | `1234` | Score assigned matches and confirm results |
+| Second official | `official2@fieldline.test` | `1234` | Score fixtures assigned to the second official |
 
 The hosted staff accounts use the password configured privately through `FIELDLINE_PASSWORD`. Visitors can browse tournaments, fixtures, and results without signing in. Students who register their own accounts sign in with the email and password they chose.
 
