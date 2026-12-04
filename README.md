@@ -2,6 +2,24 @@
 
 Fieldline runs an inter-college tournament from entry submission to the official result. Students can browse as visitors or create an account for their own dashboard. Representatives submit rosters, organizers review entries and publish schedules, and officials score their assigned matches.
 
+## Live demo
+
+[Open Fieldline on Render](https://ictms-gp21.onrender.com/).
+
+Select **Sign in**. The form starts with the organizer email. Replace it with the email for the role you want to demonstrate.
+
+| Role | Login ID | Live demo password | What to demonstrate |
+| --- | --- | --- | --- |
+| Demo Student 1 | `student1@fieldline.test` | `1234` | Enter a tournament and track the entry |
+| Demo Student 2 | `student2@fieldline.test` | `1234` | Submit a second entry for fixture generation |
+| Demo Student 3 | `student3@fieldline.test` | `1234` | Demonstrate another student account |
+| Organizer | `org@fieldline.test` | Get it from the project owner | Publish events, review entries, schedule fixtures, and correct results |
+| College representative | `rep@fieldline.test` | Get it from the project owner | Submit college entries and rosters |
+| Match official | `official@fieldline.test` | Get it from the project owner | Score assigned matches and confirm results |
+| Second official | `official2@fieldline.test` | Get it from the project owner | Score fixtures assigned to the second official |
+
+The hosted staff accounts use the password configured privately through `FIELDLINE_PASSWORD`. Visitors can browse tournaments, fixtures, and results without signing in. Students who register their own accounts sign in with the email and password they chose.
+
 ## Run on your laptop
 
 1. Install **Node.js 24 LTS** or another Node 24.x release with built-in SQLite. Check with `node --version`.
@@ -15,16 +33,9 @@ The standalone app needs no npm installation, external database or internet conn
 
 Select **Student registration**, enter your name, college, email, and a password of at least eight characters, then select **Create account**. The app signs you in and opens your student dashboard. On later visits, use **Sign in** with the same email and password. From **Tournaments**, open an event that is accepting entries and select **Enter tournament**. For an individual event, provide your student ID. For a team event, provide your student ID, team name, and teammates’ names and student IDs. Track the organizer’s decision in **Workspace → My entries**. College representatives can also submit tournament rosters.
 
-### Demo accounts
+### Local demo passwords
 
-| Role | Login | Main demonstration |
-| --- | --- | --- |
-| Organizer | org@fieldline.test | Publish, review, schedule and correct results |
-| College representative | rep@fieldline.test | Submit entries for Techno Main Salt Lake and receive schedule messages |
-| Match official | official@fieldline.test | Score assigned matches and confirm results |
-| Second official | official2@fieldline.test | Score other assignments and demonstrate permission boundaries |
-
-All four **demonstration accounts** use `Fieldline2026!`. The form can fill these details automatically. These accounts are intended for fictional data. Set `FIELDLINE_PASSWORD` before creating a **new** database to use a custom initial password and hide the demo shortcuts. Keep the private preview or the loopback server for class. A public multi-college rollout would also need individual account provisioning, separate credentials per person and operational monitoring.
+On a fresh local database, use the same login IDs listed above. The three dummy students use `1234`. The four staff accounts use `Fieldline2026!` by default, or the value of `FIELDLINE_PASSWORD` if it was set when the database was created. The sign-in form offers staff shortcuts in local demo mode. Use fictional data for demonstrations.
 
 ## Five-minute demonstration
 
